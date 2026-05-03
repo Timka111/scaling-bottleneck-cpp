@@ -8,9 +8,9 @@
    ============================================================ */
 
 #define MODEL_INPUT   1024   /* 32x32 grayscale */
-#define HIDDEN1  256
-#define HIDDEN2   64
-#define LATENT    32   /* bottleneck */
+#define HIDDEN1  512
+#define HIDDEN2  128
+#define LATENT   128   /* bottleneck */
 
 /* init weights (Xavier) */
 void model_init(void);
@@ -25,8 +25,8 @@ void decode(const float* z, float* out);
 
 /*
  * one gradient-descent step on sample x.
- * lambda  – quantisation scale (e.g. 8.0 → roughly 3-bit range [-1,1])
- * lr      – learning rate (e.g. 1e-3)
+ * lambda  - quantisation scale (e.g. 8.0 -> roughly 3-bit range [-1,1])
+ * lr      - learning rate (e.g. 1e-3)
  * returns MSE loss on this sample
  */
 float train_step(const float* x, float lambda, float lr);

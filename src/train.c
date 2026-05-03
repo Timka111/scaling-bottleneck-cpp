@@ -107,6 +107,16 @@ static int load_patches(const char* dir, float** out_data) {
                         p[r * 32 + c] = img[iy * w + ix] / 255.0f;
                     }
                 }
+                /* local min/max normalization per patch */
+                float pmin = p[0], pmax = p[0];
+                for (int i = 1; i < MODEL_INPUT; i++) {
+                    if (p[i] < pmin) pmin = p[i];
+                    if (p[i] > pmax) pmax = p[i];
+                }
+                float rng = pmax - pmin;
+                if (rng < 1e-6f) rng = 1e-6f;
+                for (int i = 0; i < MODEL_INPUT; i++)
+                    p[i] = (p[i] - pmin) / rng;
                 idx++;
             }
         }
@@ -129,15 +139,16 @@ int main(void) {
     srand((unsigned)time(NULL));
 
     float lambda = 8.0f;
-    float lr     = 1e-2f;
+    float lr     = 1e-2f;   /* initial learning rate */
     int   epochs = 500;
 
     printf("=== Autoencoder Bottleneck Scaling Training (patch 32x32) ===\n");
     printf("Architecture: %d -> %d -> %d -> %d (latent) -> %d -> %d -> %d\n",
            MODEL_INPUT, HIDDEN1, HIDDEN2, LATENT, HIDDEN2, HIDDEN1, MODEL_INPUT);
-    printf("lambda=%.1f  lr=%.4f  epochs=%d\n\n", lambda, lr, epochs);
+    printf("Optimizer: SGD + Momentum (lr=%.4f, mu=0.9)\n", lr);
+    printf("Epochs: %d\n\n", epochs);
 
-    printf("lambda (default %.1f, press Enter to keep): ", lambda);
+    printf("lambda (quantisation scale, default %.1f, press Enter to keep): ", lambda);
     fflush(stdout);
     { float v; if (scanf("%f", &v) == 1 && v > 0.0f) lambda = v; }
 
@@ -150,11 +161,10 @@ int main(void) {
 
     model_init();
 
-    float lr_min = lr * 0.05f;
 
     for (int ep = 0; ep < epochs; ep++) {
         float t   = (float)ep / (float)(epochs - 1);
-        float lrt = lr_min + 0.5f * (lr - lr_min) * (1.0f + cosf(3.14159265f * t));
+        float lrt = lr * 0.05f + 0.5f * (lr - lr * 0.05f) * (1.0f + cosf(3.14159265f * t));
 
         shuffle(idx, n);
 
@@ -172,5 +182,11 @@ int main(void) {
 
     free(idx);
     free(dataset);
+
+#ifdef _WIN32
+    printf("\nPress Enter to close...");
+    fflush(stdout);
+    getchar();
+#endif
     return 0;
 }

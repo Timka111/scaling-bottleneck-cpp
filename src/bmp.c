@@ -4,7 +4,7 @@
 #include <string.h>
 
 // -------------------------------------
-// LOAD BMP → GRAYSCALE
+// LOAD BMP -> GRAYSCALE
 // -------------------------------------
 
 unsigned char* load_bmp_gray(const char* path, int* w, int* h){
@@ -46,7 +46,7 @@ unsigned char* load_bmp_gray(const char* path, int* w, int* h){
 }
 
 // -------------------------------------
-// SAVE GRAYSCALE → BMP
+// SAVE GRAYSCALE -> BMP
 // -------------------------------------
 
 int save_bmp_gray(const char* path, unsigned char* data, int w, int h){
@@ -95,7 +95,7 @@ int save_bmp_gray(const char* path, unsigned char* data, int w, int h){
 }
 
 // -------------------------------------
-// RESIZE → 32x32 (bilinear)
+// RESIZE -> 32x32 (bilinear)
 // -------------------------------------
 
 void resize_to_32x32(unsigned char* src, int sw, int sh, float* dst){
@@ -132,7 +132,7 @@ void resize_to_32x32(unsigned char* src, int sw, int sh, float* dst){
 }
 
 // -------------------------------------
-// UPSAMPLE ← 32x32
+// UPSAMPLE <- 32x32
 // -------------------------------------
 
 void upsample_from_32x32(float* src, int dw, int dh, unsigned char* dst){
